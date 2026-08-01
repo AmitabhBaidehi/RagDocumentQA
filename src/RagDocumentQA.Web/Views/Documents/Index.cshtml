@@ -1,0 +1,130 @@
+@model List<RagDocumentQA.Core.Models.DocumentMeta>
+@{
+    ViewData["Title"] = "Document Store";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="fw-bold mb-1 text-white"><i class="bi bi-folder2-open text-info me-2"></i>Document Store</h2>
+        <p class="text-readable-secondary fs-6">Upload documents to build your local SQLite vector knowledge base for AI Q&amp;A.</p>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show card-custom border-success text-white mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2 text-success"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show card-custom border-danger text-white mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2 text-danger"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <!-- Upload Form Card -->
+    <div class="col-lg-5">
+        <div class="card card-custom h-100">
+            <div class="card-body p-4">
+                <h4 class="card-title fw-bold mb-3 text-white"><i class="bi bi-cloud-upload text-info me-2"></i>Upload Document</h4>
+                
+                <form asp-action="Upload" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="mb-3">
+                        <label for="fileInput" class="form-label-custom">Select Document File</label>
+                        <input type="file" class="form-control form-control-custom" id="fileInput" name="file" accept=".pdf,.txt,.md" required />
+                        <div class="form-text text-readable-secondary mt-2">
+                            Supported formats: <strong class="text-white">.pdf, .txt, .md</strong> (Max size: <strong class="text-white">10MB</strong>)
+                        </div>
+                    </div>
+
+                    <div class="p-3 mb-4 info-box-custom">
+                        <small class="d-block text-readable-secondary"><i class="bi bi-info-circle-fill me-1 text-info"></i> Files will be chunked into ~500 token passages and embedded into SQLite for vector retrieval.</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient-primary w-100 py-2.5 fs-6">
+                        <i class="bi bi-file-earmark-arrow-up me-2"></i> Process &amp; Index Document
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Inventory Table Card -->
+    <div class="col-lg-7">
+        <div class="card card-custom h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="card-title fw-bold m-0 text-white"><i class="bi bi-journal-text text-warning me-2"></i>Indexed Documents</h4>
+                    <span class="badge bg-primary px-3 py-2 fs-7 fw-bold">@Model.Count Documents</span>
+                </div>
+
+                @if (!Model.Any())
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox display-4 d-block mb-3 text-info"></i>
+                        <p class="m-0 text-readable-secondary fs-6">No documents indexed yet. Upload a PDF, TXT, or MD file to get started.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle m-0" style="--bs-table-bg: transparent;">
+                            <thead>
+                                <tr class="text-readable-secondary border-bottom border-secondary">
+                                    <th class="text-white">File Name</th>
+                                    <th class="text-white">Type</th>
+                                    <th class="text-white">Chunks</th>
+                                    <th class="text-white">Size</th>
+                                    <th class="text-white">Uploaded</th>
+                                    <th class="text-end text-white">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var doc in Model)
+                                {
+                                    <tr class="border-bottom border-secondary">
+                                        <td class="fw-bold text-white fs-6">
+                                            @if (doc.FileType == ".pdf")
+                                            {
+                                                <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>
+                                            }
+                                            else if (doc.FileType == ".md")
+                                            {
+                                                <i class="bi bi-markdown-fill text-info me-2"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-file-earmark-text-fill text-warning me-2"></i>
+                                            }
+                                            @doc.FileName
+                                        </td>
+                                        <td><span class="badge bg-dark text-info border border-info px-2 py-1">@doc.FileType.ToUpper()</span></td>
+                                        <td><span class="badge bg-secondary text-white px-2 py-1">@doc.ChunkCount chunks</span></td>
+                                        <td class="text-readable-secondary fs-7">@((doc.FileSize / 1024.0).ToString("N1")) KB</td>
+                                        <td class="text-readable-secondary fs-7">@doc.UploadedAt.ToString("MMM dd, HH:mm")</td>
+                                        <td class="text-end">
+                                            <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this document and all its indexed chunks?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@doc.Id" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm px-2 py-1" title="Delete Document">
+                                                    <i class="bi bi-trash-fill"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

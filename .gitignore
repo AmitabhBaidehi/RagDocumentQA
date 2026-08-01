@@ -1,0 +1,29 @@
+# Build output & binaries
+bin/
+obj/
+out/
+[Dd]ebug/
+[Rr]elease/
+
+# User-specific & IDE files
+.vs/
+.idea/
+*.user
+*.userosscache
+*.sln.docstates
+.vscode/
+
+# SQLite Database files
+*.db
+*.db-shm
+*.db-wal
+
+# Configuration & Secrets (CRITICAL: Never commit local development settings with secrets)
+src/RagDocumentQA.Web/appsettings.Development.json
+appsettings.Development.json
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

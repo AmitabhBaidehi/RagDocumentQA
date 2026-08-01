@@ -1,0 +1,103 @@
+@model RagDocumentQA.Core.Models.ChatMessage
+@{
+    ViewData["Title"] = "Q&A Chat";
+    int docCount = ViewBag.DocumentCount ?? 0;
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="fw-bold mb-1 text-white"><i class="bi bi-chat-left-quote-fill text-info me-2"></i>Retrieval-Augmented Q&amp;A Chat</h2>
+        <p class="text-readable-secondary fs-6">Ask questions about your uploaded documents. Gemini AI will answer using relevant context chunks retrieved from your local SQLite vector store.</p>
+    </div>
+</div>
+
+@if (docCount == 0)
+{
+    <div class="alert alert-warning card-custom border-warning text-white mb-4" role="alert">
+        <i class="bi bi-exclamation-circle-fill text-warning me-2 fs-5"></i> <strong class="text-white">No documents indexed yet.</strong>
+        <a asp-controller="Documents" asp-action="Index" class="alert-link text-warning text-decoration-underline ms-1">Upload documents first</a> to start asking questions.
+    </div>
+}
+
+<div class="row g-4">
+    <!-- Question Input Card -->
+    <div class="col-12">
+        <div class="card card-custom">
+            <div class="card-body p-4">
+                <form asp-action="Ask" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label for="question" class="form-label-custom fs-5">Ask a Question</label>
+                        <div class="input-group input-group-lg">
+                            <input type="text" class="form-control form-control-custom" id="question" name="question" 
+                                   placeholder="e.g., What are the key steps or instructions in the uploaded document?" value="@Model?.Question" required />
+                            <button class="btn btn-gradient-primary px-4 fw-bold" type="submit">
+                                <i class="bi bi-send-fill me-2"></i> Ask AI
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Display -->
+    @if (!string.IsNullOrEmpty(Model?.ErrorMessage))
+    {
+        <div class="col-12">
+            <div class="alert alert-danger card-custom border-danger text-white" role="alert">
+                <h5 class="alert-heading fw-bold mb-2 text-danger"><i class="bi bi-x-circle-fill me-2"></i>Error Generating Answer</h5>
+                <p class="mb-0 text-white fs-6">@Model.ErrorMessage</p>
+            </div>
+        </div>
+    }
+
+    <!-- Answer Display Card -->
+    @if (!string.IsNullOrEmpty(Model?.Answer) && string.IsNullOrEmpty(Model?.ErrorMessage))
+    {
+        <div class="col-12">
+            <div class="card card-custom border-primary">
+                <div class="card-header card-custom-header d-flex justify-content-between align-items-center py-3 px-4">
+                    <h5 class="fw-bold m-0 text-info">
+                        <i class="bi bi-robot me-2"></i>Gemini RAG Answer
+                    </h5>
+                    <span class="text-readable-secondary fs-7"><i class="bi bi-clock me-1"></i>@(Model?.Timestamp.ToString("HH:mm:ss UTC"))</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="fs-6 lh-base text-white mb-4 p-3 rounded" style="white-space: pre-wrap; background-color: rgba(30, 41, 59, 0.5); border: 1px solid #334155;">@Model?.Answer</div>
+
+                    @if (Model?.RetrievedChunks != null && Model.RetrievedChunks.Any())
+                    {
+                        <hr class="border-secondary my-4" />
+                        <h6 class="fw-bold text-white mb-3 fs-6">
+                            <i class="bi bi-layers-fill me-2 text-info"></i>Retrieved Source Chunks (@Model.RetrievedChunks.Count)
+                        </h6>
+
+                        <div class="row g-3">
+                            @for (int i = 0; i < Model.RetrievedChunks.Count; i++)
+                            {
+                                var chunk = Model.RetrievedChunks[i];
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="chunk-box p-3 h-100">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="fw-bold text-info text-truncate me-2" title="@chunk.DocumentName">
+                                                <i class="bi bi-file-earmark-text-fill me-1"></i>@chunk.DocumentName
+                                            </span>
+                                            <span class="badge-similarity">
+                                                @(chunk.SimilarityScore.ToString("P0")) Match
+                                            </span>
+                                        </div>
+                                        <div class="text-readable-secondary fs-7 mb-2 fw-semibold">Chunk #@chunk.ChunkIndex</div>
+                                        <p class="text-white fs-7 m-0 card-text lh-sm" style="max-height: 140px; overflow-y: auto;">
+                                            @chunk.Content
+                                        </p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
