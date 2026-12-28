@@ -1,5 +1,7 @@
 # RagDocumentQA
 
+[![CI](https://github.com/AmitabhBaidehi/RagDocumentQA/actions/workflows/ci.yml/badge.svg)](https://github.com/AmitabhBaidehi/RagDocumentQA/actions/workflows/ci.yml)
+
 A standalone .NET 8 ASP.NET Core MVC web application for Document Q&A powered by **Retrieval-Augmented Generation (RAG)**, local **SQLite Vector Storage**, and the **Google Gemini API**.
 
 ---
@@ -180,7 +182,7 @@ builder.Services.AddHttpClient<IChatService, OpenAiChatService>();
 
 1. **Clone Repository**:
    ```bash
-   git clone https://github.com/your-username/RagDocumentQA.git
+   git clone https://github.com/AmitabhBaidehi/RagDocumentQA.git
    cd RagDocumentQA
    ```
 
@@ -225,6 +227,16 @@ builder.Services.AddHttpClient<IChatService, OpenAiChatService>();
 - **Manual Verification**: Automated unit test project is omitted in this pass; verification is performed via `dotnet build` and manual end-to-end testing.
 
 ---
+
+## Suggested GitHub Topics
+
+`dotnet`, `csharp`, `aspnet-core`, `rag`, `gemini`, `sqlite`, `vector-search`, `embeddings`, `pdfpig`, `ai-engineering`, `mvc`
+
+## Roadmap
+
+- Add automated xUnit/NUnit unit & integration tests
+- Streaming response support (SSE)
+- Optional local embedding/chat provider implementation (Ollama)
 
 ## 📄 License
 MIT License
